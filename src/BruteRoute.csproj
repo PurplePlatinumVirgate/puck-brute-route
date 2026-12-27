@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net4.8</TargetFramework>
+    <Version>0.1.1</Version>
+    <AssemblyName>BruteRoute</AssemblyName>
+    <RootNamespace>BruteRoute</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <!-- No PDB: it puts a local path in the DLL. -->
+    <DebugType>none</DebugType>
+    <PuckBuild>B1692</PuckBuild>
+    <OutputPath>..\bin\$(PuckBuild)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Game DLLs from the developer's own Puck install (libs/ is gitignored).
+         System.* is excluded: those resolve against the framework reference
+         assemblies and collide if pointed at these copies. Private=false keeps
+         them out of bin/, so only BruteRoute.dll ships. -->
+    <Libs Include="..\libs\$(PuckBuild)\*.dll" Exclude="..\libs\$(PuckBuild)\System.*.dll" />
+
+    <Reference Include="@(Libs)">
+      <HintPath>%(Libs.FullPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only the DLL ships, so the images are in it. -->
+    <EmbeddedResource Include="images\*.png" LogicalName="BruteRoute.images.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- A Release build refreshes the Workshop content. -->
+  <Target Name="CopyToWorkshop" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll" DestinationFolder="..\workshop\content\$(PuckBuild)" />
+  </Target>
+
+  <Import Project="..\local.targets" Condition="Exists('..\local.targets')" />
+
+</Project>

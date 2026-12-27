@@ -1,0 +1,19 @@
+<!--
+  Per-developer MSBuild override. Copy this file to `local.targets` and set
+  <PuckInstall> to your Puck client folder. The real `local.targets` is
+  gitignored.
+
+  Imported by src/BruteRoute.csproj. After each build, the target copies the DLL
+  into <PuckInstall>\Plugins\brute_route\<PuckBuild>\. The build folder is
+  necessary: a client does not enable a mod that has no folder for its build.
+-->
+<Project>
+  <Target Name="PostBuildCopyDll" AfterTargets="Build">
+    <PropertyGroup>
+      <PuckInstall>SET-ME</PuckInstall>
+    </PropertyGroup>
+    <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll"
+          DestinationFolder="$(PuckInstall)\Plugins\brute_route\$(PuckBuild)"
+          OverwriteReadOnlyFiles="true" />
+  </Target>
+</Project>

@@ -1,0 +1,32 @@
+# Game DLLs copied from a Puck install: not ours to redistribute.
+libs/
+
+# Per-developer MSBuild overrides (install paths). Track the `.example`.
+local.targets
+
+# Built DLL, copied by a Release build
+workshop/content/**/*.dll
+
+# .NET build output
+bin/
+obj/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+
+*.log
+
+# Claude Code workspace settings.
+.claude/
+
+
+# Raw test data and scripts: they contain server addresses
+research.local/
