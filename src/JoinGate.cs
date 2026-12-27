@@ -40,8 +40,8 @@ namespace BruteRoute
         static EndPoint selectedEndPoint;   // the next connection uses this result
         static RouteResult selected;
 
-        // The good port of each server in this game session. A rejected join (password, mods,
-        // full server) is often followed by a second one, which must keep the fast route.
+        // The last good port of each server, for a short time (KeepPortSeconds). A rejected join (password,
+        // mods, full server) is often followed by a second one, which must keep the fast route.
         static readonly Dictionary<EndPoint, RouteResult> goodPorts = new Dictionary<EndPoint, RouteResult>();
         // The times of the port tests of each server, for the limit in RouteSettings.
         static readonly Dictionary<EndPoint, List<DateTime>> portTests = new Dictionary<EndPoint, List<DateTime>>();
@@ -52,13 +52,13 @@ namespace BruteRoute
 
         internal static void Enable()
         {
+            RouteToast.Enable();
             Type requester = AccessTools.TypeByName("JoinTicketRequester");
             requestMethod = AccessTools.Method(requester, "Request", new[] { typeof(EndPoint) });
             requestField = AccessTools.Field(requester, "request");
             MethodInfo connect = AccessTools.Method(typeof(ConnectionManager), "ConnectClient", Type.EmptyTypes);
             if (requestMethod == null || requestField == null || requestField.FieldType != typeof(PlayerJoinTicketRequest) || connect == null)
                 throw new MissingMemberException("The join code of the game changed");
-            RouteToast.Enable();
 
             harmony = new Harmony(BruteRouteMod.ModId);
             harmony.Patch(requestMethod, prefix: new HarmonyMethod(typeof(JoinGate), nameof(RequestPrefix)));
@@ -80,9 +80,8 @@ namespace BruteRoute
             // A join that waits must not hang: let it continue without a selected port.
             PendingJoin join = pending;
             Clear();
-            goodPorts.Clear();
-            portTests.Clear();
-            lostRoutes.Clear();
+            // goodPorts, portTests and lostRoutes stay. When a server requires the mod, the game turns
+            // it off at each disconnect and on again at the next join, from the same loaded assembly.
             connectionNumber++;
             if (join != null && StillWaits(join)) requestMethod.Invoke(join.Requester, new object[] { join.EndPoint });
         }
@@ -114,7 +113,9 @@ namespace BruteRoute
                 requestField.SetValue(__instance, join.Placeholder);
                 pending = join;
 
-                goodPorts.TryGetValue(endPoint, out RouteResult earlier);
+                // The router can forget an idle port. After KeepPortSeconds, do a complete test.
+                if (goodPorts.TryGetValue(endPoint, out RouteResult earlier)
+                    && DateTime.UtcNow - earlier.TestedAt > TimeSpan.FromSeconds(RouteSettings.KeepPortSeconds)) earlier = null;
                 int maxPorts = PortsLeft(endPoint);
                 CancellationToken cancel = join.Cancel.Token;
                 Task.Run(() =>
@@ -140,7 +141,7 @@ namespace BruteRoute
             if (earlier == null) return RouteTester.Run(server, Math.Min(maxPorts, RouteSettings.MaxUdpPorts), cancel);
 
             double? ms = RouteTester.TestPort(server, earlier.Port, earlier.GoodMs, false, cancel, out int port);
-            var known = new RouteResult { Bands = earlier.Bands, PortTests = 1, Port = port, PortMs = ms ?? 0, FirstPortMs = earlier.FirstPortMs, Reused = true };
+            var known = new RouteResult { Bands = earlier.Bands, PortTests = 1, Port = port, PortMs = ms ?? 0, FirstPortMs = earlier.FirstPortMs, Reused = true, TestedAt = earlier.TestedAt };
             if (ms != null) known.Tested.Add(ms.Value);
             if (ms <= earlier.GoodMs) return known;
 

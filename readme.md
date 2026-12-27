@@ -6,7 +6,7 @@ fast one.
 **Install it from the Steam Workshop:**
 [Brute Route](https://steamcommunity.com/sharedfiles/filedetails/?id=3864204042)
 
-**Status: 0.1.1, early test version.** It works in the real game on the Atlanta servers.
+**Status: 0.1.2, early test version.** It works in the real game on the Atlanta servers.
 The results and the open tests are in [docs/spec.md](docs/spec.md), "Milestones".
 
 ## Background

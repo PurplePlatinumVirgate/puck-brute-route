@@ -30,6 +30,10 @@ namespace BruteRoute
         internal const int WindowMs       = 30000;
         internal const int MaxPortsInWindow = 30; // for each server, all joins together
 
+        // The next join uses the good port again only for this time after the complete test. A home
+        // router can give an idle port a new public port, and then the route changes.
+        internal const int KeepPortSeconds = 60;
+
         // Report
         internal const int SmallSpreadMs   = 20;    // below this between the bands: a neutral toast, no "saved"
         internal const float ToastSeconds = 12f;

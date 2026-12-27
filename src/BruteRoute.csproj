@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net4.8</TargetFramework>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <AssemblyName>BruteRoute</AssemblyName>
     <RootNamespace>BruteRoute</RootNamespace>
     <LangVersion>latest</LangVersion>

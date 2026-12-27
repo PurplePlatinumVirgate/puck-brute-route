@@ -1,4 +1,4 @@
-[b]This is an early test version (0.1.1).[/b] It works in our tests, but we have not tested it on many networks. If your ping to a server is good in some games and bad in others, please try it and tell us what happened, also if it did not help.
+[b]This is an early test version (0.1.2).[/b] It works in our tests, but we have not tested it on many networks. If your ping to a server is good in some games and bad in others, please try it and tell us what happened, also if it did not help.
 
 Brute Route tests several network routes to a server when you join, and joins on a fast one. Client only. Servers do not need it.
 

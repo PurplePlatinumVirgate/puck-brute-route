@@ -10,7 +10,7 @@ namespace BruteRoute
     {
         public const string ModId      = "pw.r.bruteRoute";
         public const string ModName    = "brute_route";
-        public const string ModVersion = "0.1.1";
+        public const string ModVersion = "0.1.2";
         public const string GameBuild  = "B1692";
 
         const string LogPrefix = "[" + ModName + "] ";
@@ -32,9 +32,12 @@ namespace BruteRoute
             }
             catch (Exception e)
             {
-                Debug.LogError(LogPrefix + "OnEnable failed: " + e);
-                Shutdown();
-                return false;
+                // For example a game update changed the join code. Do nothing, but report success: when
+                // a server requires the mod, the game stops the join if the mod does not start.
+                Debug.LogError(LogPrefix + "not active, joins are not changed: " + e);
+                try { Shutdown(); } catch (Exception again) { Debug.LogError(LogPrefix + again); }
+                try { ShowNotActive(); } catch (Exception again) { Debug.LogError(LogPrefix + again); }
+                return true;
             }
         }
 
@@ -52,6 +55,9 @@ namespace BruteRoute
                 return false;
             }
         }
+
+        static void ShowNotActive() =>
+            RouteToast.Show("Brute Route does not work with this version of the game. You join normally", ToastTone.Warning);
 
         static void Shutdown() => JoinGate.Disable();
 

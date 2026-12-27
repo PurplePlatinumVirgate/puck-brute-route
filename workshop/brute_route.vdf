@@ -6,7 +6,7 @@
 	"previewfile"		"C:\\Users\\R\\Desktop\\Code\\puck_mods\\brute_route\\workshop\\preview.png"
 	"visibility"		"0"
 	"title"		"Brute Route"
-	"description"		"[b]This is an early test version (0.1.1).[/b] It works in our tests, but we have not tested it on many networks. If your ping to a server is good in some games and bad in others, please try it and tell us what happened, also if it did not help.
+	"description"		"[b]This is an early test version (0.1.2).[/b] It works in our tests, but we have not tested it on many networks. If your ping to a server is good in some games and bad in others, please try it and tell us what happened, also if it did not help.
 
 Brute Route tests several network routes to a server when you join, and joins on a fast one. Client only. Servers do not need it.
 
@@ -92,5 +92,5 @@ Do not post your IP address, your location or other personal details.
 Source code: [url=https://github.com/PurplePlatinumVirgate/puck-brute-route]github.com/PurplePlatinumVirgate/puck-brute-route[/url]
 
 Made for Puck build B1692."
-	"changenote"		"v0.1.1 (B1692): description only, no change to the mod"
+	"changenote"		"v0.1.2 (B1692): complete route test again after 60 seconds, and the mod never stops a join after a game update"
 }

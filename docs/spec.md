@@ -76,11 +76,12 @@ For each port, up to 20 ports:
 If no port is good, use the port with the lowest sample. If two ports do not answer,
 UDP is blocked: join normally.
 
-**Second join to the same server.** The mod keeps the good port of each server until the
-game closes. At the next join it tests this port first, and uses it if it is still good.
-If it is not, the mod does a complete new test and keeps the better port. This is
+**Second join to the same server.** The mod keeps the good port of each server for 60 seconds
+after the complete test. A join in this time tests this port first, and uses it if it is
+still good. If it is not, the mod does a complete new test and keeps the better port. This is
 necessary because one click often makes two joins: a password, a mod prompt, or the
-full-server queue of Reskin Loader.
+full-server queue of Reskin Loader. After 60 seconds, the next join does a complete test:
+we do not know how long a home router keeps the public port of an idle local port.
 
 ### 3. Join
 
@@ -128,7 +129,7 @@ These protect the game servers. Do not relax them without R's approval.
 
 - One port test at a time, and 20 ports at most for each join.
 - 30 port tests at most for each server in 30 seconds, all joins together. Then join
-  normally.
+  normally. A disconnect does not reset this limit.
 - 10 seconds for the tests. After that, start no new port test, and join with the best
   port so far.
 - No tests in the background, in the server browser, or during a game.
@@ -162,7 +163,13 @@ the browser (also the Ping column), but not the join. Its joins use
 
 Rules for the patches: exact argument types, no `PatchAll`, its own Harmony id
 (`pw.r.bruteRoute`), and `UnpatchSelf` for this id only. If a method is not found, the
-mod does not start.
+mod changes nothing, shows a warning toast and reports a successful start.
+
+**A server requires the mod.** The game turns the mod on after the first, rejected
+join, and joins again. The second join gets the route tests. At each disconnect the game
+turns the mod off, if the player did not turn it on. The kept ports and the limits stay in
+memory. If a mod does not start, the game stops the join. So this mod always reports
+a successful start.
 
 ## Handshake format
 
@@ -192,7 +199,7 @@ One UDP packet for each message. From `SimpleConnectionLayer.cs` in
 
 The numbers are in [research.md](research.md), "Tests of the design".
 
-### 1. The mod: built, version 0.1.1
+### 1. The mod: built, version 0.1.2
 
 ### 2. Tests before the release
 
@@ -205,6 +212,8 @@ The numbers are in [research.md](research.md), "Tests of the design".
 | Server offline, UDP blocked, or TCP port closed | Same result as without the mod | OK without the game |
 | Missing mods, missing password | Same messages as without the mod | OK |
 | Wrong password, full server | Same messages as without the mod | Open |
+| A server requires the mod | The second join gets the route tests | Open |
+| Join again after more than 60 seconds | A complete test | Open |
 | Match server | No tests | OK (simulated match state) |
 | Fast route lost | Warning after about 15 seconds | Part: no false warning on a fast route in the game (34 ms, port test 29 ms). A real lost route did not occur yet |
 | Toast position and emotes | Above the website window, catJAM moves | OK, seen in the game |

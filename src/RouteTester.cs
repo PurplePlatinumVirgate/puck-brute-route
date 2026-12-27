@@ -23,6 +23,7 @@ namespace BruteRoute
         internal double PortMs;
         internal double FirstPortMs;                     // a random port, like a normal join
         internal bool Reused;                            // the port comes from an earlier join
+        internal DateTime TestedAt = DateTime.UtcNow;    // the complete test, not the later check of its port
         internal string Note = "";
 
         internal double GoodMs => Bands.GoodMs;
